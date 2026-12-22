@@ -1,0 +1,3 @@
+export type Priority='critical'|'high'|'medium'|'low'; export type Status='pending'|'in_progress'|'completed'|'on_hold'|'cancelled';
+export interface Task {id:string;title:string;description:string;scheduled_date:string;start_at?:string|null;due_at?:string|null;priority:Priority;status:Status;progress:number;estimated_minutes:number;actual_minutes:number;category_id?:string|null;recurrence_rule_id?:string|null;created_at:string;updated_at:string;completed_at?:string|null;subtasks:{id:string;title:string;completed:boolean}[];dependencies:string[];notes?:string;urgency?:number}
+export type TaskDraft=Partial<Task>&Pick<Task,'title'|'scheduled_date'>;
