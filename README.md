@@ -16,6 +16,10 @@ Run `chmod +x start.sh && ./start.sh`. The UI and API use the same URLs as above
 
 To start manually, install `backend/requirements.txt`, run `uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` from this directory, then run `npm install && npm run dev` from `frontend/`.
 
+### Start automatically when you sign in to Windows
+
+Run `powershell -ExecutionPolicy Bypass -File .\install-autostart.ps1` from this folder. Task Scheduler will launch `start.bat` at your next sign-in. To remove automatic startup, run `powershell -ExecutionPolicy Bypass -File .\remove-autostart.ps1`. This starts the app after user sign-in, not before sign-in at boot. Keep the startup task enabled for reminders to run in the background.
+
 ## Data and backups
 
 The service initializes `tasks.json`, `categories.json`, `reminders.json`, `notification_history.json`, `task_history.json`, `recurrence_rules.json`, `focus_sessions.json`, and `settings.json` under `data/`, plus `attachments/` and `backups/`. JSON files are written through a single centralized service under a process-local lock, with a temporary file, `fsync`, and atomic replacement. Before ordinary rewrites, the previous file is copied to `data/backups/`. Corrupt JSON is reported and left untouched. A full backup can be created from Settings or `POST /api/backups`; restore first snapshots current data. For scheduled task deadline alerts, keep the backend running. For alerts when the UI and backend are closed, configure your operating system to launch the backend at login; browser notifications alone cannot run after both have closed.
