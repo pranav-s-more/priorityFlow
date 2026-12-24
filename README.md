@@ -8,11 +8,11 @@ Requirements: Python 3.10 or newer and Node.js 18 or newer.
 
 ### Windows
 
-Run `start.bat`. It creates a Python virtual environment, installs the backend and frontend dependencies, initializes JSON storage, and opens the UI at <http://localhost:5173>. The API is at <http://localhost:8000> and its interactive docs are at <http://localhost:8000/docs>.
+Run `start.bat`. It creates a Python virtual environment, installs the backend and frontend dependencies, initializes JSON storage, and opens the app UI at <http://localhost:5173>. Port `8000` is the backend API, not a website to use directly: its root URL (`http://localhost:8000/`) has no page and returns `404` by design. Open <http://localhost:8000/docs> for interactive API documentation, or an endpoint such as <http://localhost:8000/api/tasks> to see task data as JSON.
 
 ### Linux or macOS
 
-Run `chmod +x start.sh && ./start.sh`. The UI and API use the same URLs as above. Close the terminal to stop both processes.
+Run `chmod +x start.sh && ./start.sh`. The UI and API use the same URLs as above. Open the UI on port `5173`; use port `8000` only for API endpoints or API docs. Close the terminal to stop both processes.
 
 To start manually, install `backend/requirements.txt`, run `uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` from this directory, then run `npm install && npm run dev` from `frontend/`.
 
