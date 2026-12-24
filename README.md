@@ -22,19 +22,26 @@ Run `powershell -ExecutionPolicy Bypass -File .\install-autostart.ps1` from this
 
 ## Data and backups
 
-The service initializes `tasks.json`, `categories.json`, `reminders.json`, `notification_history.json`, `task_history.json`, `recurrence_rules.json`, `focus_sessions.json`, and `settings.json` under `data/`, plus `attachments/` and `backups/`. JSON files are written through a single centralized service under a process-local lock, with a temporary file, `fsync`, and atomic replacement. Before ordinary rewrites, the previous file is copied to `data/backups/`. Corrupt JSON is reported and left untouched. A full backup can be created from Settings or `POST /api/backups`; restore first snapshots current data. For scheduled task deadline alerts, keep the backend running. For alerts when the UI and backend are closed, configure your operating system to launch the backend at login; browser notifications alone cannot run after both have closed.
+The service initializes the task files plus `goals.json`, `milestones.json`, `learning_resources.json`, `lessons.json`, `study_sessions.json`, and `study_plans.json` under `data/`, plus `attachments/` and `backups/`. Missing files are created without replacing existing user data. JSON operations use a process and file lock, a temporary file, `fsync`, and atomic replacement. Before rewrites, the previous file is copied to `data/backups/`. Corrupt JSON is reported and left untouched. A full backup can be created from Settings or `POST /api/backups`; restore first snapshots current data. For scheduled task and goal reminders, keep the backend running. For alerts when the UI and backend are closed, configure your operating system to launch the backend at login; browser notifications alone cannot run after both have closed.
 
 For a different data path, set `PRIORITYFLOW_DATA` before starting the API. Bind to loopback only; the API is designed for local use and does not provide authentication for LAN exposure.
 
 ## Features
 
-- Month, week, and day calendar views; drag tasks to reschedule; date-specific task list and workload.
+- Month, week, and day calendar views; filters for tasks, goal activities, milestones, completed, and overdue items; drag tasks and goal activities to reschedule.
 - Task creation, editing, completion, deletion, duplication/rescheduling through API, priorities, statuses, subtasks, dependencies, search, and filtered task views.
 - Dynamic deadline countdown, urgency scoring, upcoming and overdue views, summary dashboard, weekly productivity and priority charts, and analytics.
 - JSON/CSV export, validated JSON task import, local attachments API, full JSON backup and restore API, persistent settings, and focus session API.
 - APScheduler reminder polling and deduplicated in-app notification history while the API process is running.
+- Goal tracking with lecture or manual progress, milestones, learning resources, lesson-count and duration-weighted progress, pause/resume/cancel states, feasibility estimates, daily recommendations, and an Eisenhower-style criticality matrix.
+- Active goals generate at most 14 days of goal-linked daily activities. Completing an activity asks for the actual lecture count, updates the parent goal by the recorded delta, and adjusts future planned targets. Reopening or correcting a completed activity reverses or applies only the difference.
+- Dashboard summary cards open filtered task views; the dashboard pairs today's ranked task list with compact goal progress and keeps completed tasks available.
+- Goal study reminders use the existing scheduler and are suspended for paused, completed, or cancelled goals. Goal deadlines also create deduplicated notifications.
+- Active incomplete goals keep generating one linked study task per selected weekday in a rolling 14-day calendar window, including after the target date. Overdue goals show an overdue state and recalculate daily lecture targets; pausing, cancelling, completing, or finishing all lectures stops future generation.
 
-Some advanced brief items have API foundations rather than complete polished screens: recurrence rules and exceptions, dependency editing, customizable reminder editor and desktop permission prompts, full Pomodoro controls, date-range analytics UI, workload suggestions, category management UI, and CSV import. The local data formats and API can be extended without changing storage engines.
+Goal routes are available under `/api/goals`, `/api/milestones`, `/api/learning-resources`, `/api/lessons`, `/api/study-sessions`, `/api/study-planner`, `/api/learning/analytics`, and `/api/criticality-matrix`. The dashboard's Completed card counts completed tasks across all scheduled dates; weekly completion remains scoped to the current week.
+
+Study session creation and missed-session adaptation are exposed through the API but do not yet have full dedicated screens; lesson bulk import currently accepts JSON; goal recommendations are deterministic and explain their deadline, importance, and feasibility factors. The planner does not fetch lesson catalogs or watch history from external platforms. Frontend checks currently cover API-client behavior and production compilation; the dashboard and calendar interactions still need a manual browser pass.
 
 ## Tests
 
@@ -52,6 +59,12 @@ data/
   recurrence_rules.json
   focus_sessions.json
   settings.json
+  goals.json
+  milestones.json
+  learning_resources.json
+  lessons.json
+  study_sessions.json
+  study_plans.json
   attachments/
   backups/
 ```
