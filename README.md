@@ -33,19 +33,21 @@ For a different data path, set `PRIORITYFLOW_DATA` before starting the API. Bind
 - Dynamic deadline countdown, urgency scoring, upcoming and overdue views, summary dashboard, weekly productivity and priority charts, and analytics.
 - JSON/CSV export, validated JSON task import, local attachments API, full JSON backup and restore API, persistent settings, and focus session API.
 - APScheduler reminder polling and deduplicated in-app notification history while the API process is running.
-- Goal tracking with lecture or manual progress, milestones, learning resources, lesson-count and duration-weighted progress, pause/resume/cancel states, feasibility estimates, daily recommendations, and an Eisenhower-style criticality matrix.
-- Active goals generate at most 14 days of goal-linked daily activities. Completing an activity asks for the actual lecture count, updates the parent goal by the recorded delta, and adjusts future planned targets. Reopening or correcting a completed activity reverses or applies only the difference.
-- Dashboard summary cards open filtered task views; the dashboard pairs today's ranked task list with compact goal progress and keeps completed tasks available.
+- Goal tracking with lecture or manual progress, milestones, learning resources, lesson-count and duration-weighted progress, pause/resume/complete/cancel actions, feasibility estimates, daily recommendations, and an Eisenhower-style criticality matrix.
+- Goal cards on the dashboard and Goals page open the selected goal's details. Progress edits and goal actions live in the detail view.
+- Active incomplete goals generate one linked study activity for each selected weekday. The calendar keeps a rolling 14-day window, including after the target date; overdue goals show a warning and recalculate their daily lecture target. Paused, cancelled, completed, or fully completed lecture goals stop generating activities.
+- Completing a lecture activity records the actual lecture count and updates the parent goal by the difference. Reopening or correcting a completed activity reverses or applies only that difference; completed study history is preserved.
+- Dashboard summary cards open filtered task views; today's priority list includes ordinary tasks and goal activities scheduled for today, and completed tasks remain available in the dashboard.
 - Goal study reminders use the existing scheduler and are suspended for paused, completed, or cancelled goals. Goal deadlines also create deduplicated notifications.
-- Active incomplete goals keep generating one linked study task per selected weekday in a rolling 14-day calendar window, including after the target date. Overdue goals show an overdue state and recalculate daily lecture targets; pausing, cancelling, completing, or finishing all lectures stops future generation.
+- Goal mutations refresh the dashboard and goal views immediately. If a mutation response is lost, the frontend verifies saved state with a read-only request and does not replay the mutation.
 
-Goal routes are available under `/api/goals`, `/api/milestones`, `/api/learning-resources`, `/api/lessons`, `/api/study-sessions`, `/api/study-planner`, `/api/learning/analytics`, and `/api/criticality-matrix`. The dashboard's Completed card counts completed tasks across all scheduled dates; weekly completion remains scoped to the current week.
+Goal routes are available under `/api/goals`, `/api/milestones`, `/api/study-plans`, `/api/learning-resources`, `/api/lessons`, `/api/study-sessions`, `/api/study-planner`, `/api/learning/analytics`, and `/api/criticality-matrix`. The dashboard's Completed card counts completed tasks across all scheduled dates; weekly completion remains scoped to the current week.
 
-Study session creation and missed-session adaptation are exposed through the API but do not yet have full dedicated screens; lesson bulk import currently accepts JSON; goal recommendations are deterministic and explain their deadline, importance, and feasibility factors. The planner does not fetch lesson catalogs or watch history from external platforms. Frontend checks currently cover API-client behavior and production compilation; the dashboard and calendar interactions still need a manual browser pass.
+Study session creation and missed-session adaptation are exposed through the API but do not yet have full dedicated screens. Lesson bulk import currently accepts JSON. Goal recommendations are deterministic and explain deadline, importance, and feasibility factors. The planner does not fetch lesson catalogs or watch history from external platforms.
 
 ## Tests
 
-From the project root, activate the backend virtual environment and run `python -m pytest backend/tests -q`. Frontend checks: `cd frontend && npm test` and `npm run build`.
+From the project root, run backend tests with `backend\.venv\Scripts\python.exe -m pytest backend/tests -q` on Windows, or activate `backend/.venv` and run `python -m pytest backend/tests -q` on Linux/macOS. Frontend checks: `cd frontend && npm test` and `npm run build`.
 
 ## Data directory shape
 
